@@ -1,0 +1,126 @@
+# Validações e aprovações — Mesa
+
+Checklist do que **você** (dono do projeto) precisa executar num Supabase real,
+já que eu não tenho acesso ao seu projeto. Também lista as decisões que assumi e
+que você pode aprovar ou mudar.
+
+Marque as caixas conforme for validando. Se algo falhar, me diga o passo e o erro.
+
+Legenda de esforço: 🟢 rápido · 🟡 precisa de 2 contas/2 navegadores.
+
+---
+
+## Parte A — Setup do Supabase (uma vez)
+
+> Guia detalhado com telas em [`mesa/README.md`](./mesa/README.md).
+
+- [ ] **A1.** Criar projeto free em [supabase.com](https://supabase.com).
+- [ ] **A2.** Copiar **Project URL** e **anon key** (Project Settings → API) para
+  `mesa/.env.local` (a partir de `mesa/.env.local.example`).
+- [ ] **A3.** Aplicar a **migration 1** (SQL Editor → colar
+  `mesa/supabase/migrations/20260717120000_schema_inicial.sql` → Run).
+  Esperado: "Success. No rows returned".
+- [ ] **A4.** Aplicar a **migration 2** (mesmo processo com
+  `mesa/supabase/migrations/20260718120000_realtime_e_chat.sql`).
+- [ ] **A5.** Auth → URL Configuration: **Site URL** = `http://localhost:3000`;
+  **Redirect URLs** += `http://localhost:3000/auth/callback`.
+- [ ] **A6.** Rodar o app: dentro de `mesa/`, `npm install && npm run dev`.
+  Esperado: abre em `http://localhost:3000` sem erro no console.
+
+### Checagem rápida do banco (opcional, no SQL Editor)
+
+- [ ] **A7.** `select tablename from pg_publication_tables where pubname='supabase_realtime';`
+  → deve listar `chat_mensagens`, `rolagens`, `forum_posts`, `forum_threads`.
+  (Se faltar, a migration 2 não foi aplicada.)
+
+---
+
+## Parte B — Validações da Fase 1 (assíncrono)
+
+> Precisa de **2 contas de e-mail** (podem ser 2 e-mails seus). Chame-as de
+> **Mestre** e **Jogador**.
+
+- [ ] **B1 (🟢 auth).** Em `/login`, entre com o e-mail do Mestre → recebe o
+  magic link por e-mail → clicar entra logado em `/mesas`. Atualizar a página
+  mantém logado. "Sair" encerra.
+  _Se o e-mail não chegar: confira o rate limit do free tier e a caixa de spam._
+- [ ] **B2 (🟢 criar mesa).** Como Mestre, "Criar mesa". Você vira **Mestre** e a
+  Visão geral mostra um **código de convite**.
+- [ ] **B3 (🟡 convite).** Em outro navegador/anônimo, logue como Jogador e use
+  "Entrar por convite" com o código. A mesa aparece para ele como **Jogador**.
+- [ ] **B4 (🟢 template, só GM).** Como Mestre, aba **Config**: crie seções e
+  campos (número, texto, sim/não, lista) e **Salvar template**. Recarregue: o
+  template persiste. Como Jogador, a aba Config **não** aparece.
+- [ ] **B5 (🟢 ficha).** Como Jogador, aba **Ficha**: preencha os campos e salve.
+  Recarregue: os valores persistem. Deixe um campo obrigatório em branco → é
+  barrado. Digite texto num campo numérico → é barrado.
+- [ ] **B6 (🟡 ficha alheia).** O Jogador vê a própria ficha para editar; o
+  Mestre vê a ficha do Jogador em "Outros personagens" (somente leitura).
+- [ ] **B7 (🟢 fórum).** Crie uma thread; poste **in-character** (escolhendo o
+  personagem) e **out-of-character**. Os posts aparecem na ordem certa.
+- [ ] **B8 (🟡 novidades).** Com o Mestre, poste numa thread. Como Jogador, a
+  lista do Fórum mostra o selo **"novidades"** nessa thread; ao abri-la, o selo
+  some.
+- [ ] **B9 (🟢 dados).** Aba **Dados**: role `4d6dl1` → mostra o descarte do menor
+  e o total; role `2d6+4` → total coerente; role `banana` → erro de notação.
+  O histórico lista as rolagens.
+- [ ] **B10 (🟡 segurança RLS).** Confirme que o Jogador **não** consegue ver
+  mesas de que não participa (a lista só mostra as dele) e que dois usuários na
+  mesma mesa compartilham fórum/dados.
+
+---
+
+## Parte C — Validações da Fase 2 (tempo real)
+
+> Abra a **mesma mesa** em **2 navegadores** logados como Mestre e Jogador, lado
+> a lado. Nada aqui deve exigir recarregar a página.
+
+- [ ] **C1 (🟡 rolagens ao vivo).** Jogador rola dados → a rolagem aparece na aba
+  **Dados** do Mestre **sem recarregar**.
+- [ ] **C2 (🟡 fórum ao vivo).** Com os dois na mesma thread, um posta → o post
+  aparece na tela do outro **sem recarregar**.
+- [ ] **C3 (🟡 chat ao vivo).** Aba **Chat**: mensagens de um aparecem
+  instantaneamente para o outro; as suas ficam à direita, as do outro à esquerda.
+- [ ] **C4 (🟡 presença).** Com os dois com a mesa aberta, o cabeçalho mostra
+  **"Online: <nomes>"** com bolinha verde. Ao fechar uma aba, o nome some para o
+  outro em alguns segundos.
+
+_Se o tempo real não funcionar:_ confira A4/A7 (publicação Realtime) e se o
+projeto Supabase está no ar. O Realtime respeita a RLS — só membros da mesa
+recebem os eventos.
+
+---
+
+## Parte D — Decisões que assumi (aprovar ou mudar)
+
+Você pulou as perguntas de esclarecimento no início; segui com o mais simples.
+Se quiser diferente, me avise que eu ajusto.
+
+- [ ] **D1. Local do app:** subpasta `mesa/` (isolada do resto do repo).
+- [ ] **D2. Login:** magic link + **código de convite** do mestre
+  (alternativas: allowlist de e-mails, ou e-mail+senha).
+- [ ] **D3. Supabase:** projeto na **nuvem** (sem Docker).
+- [ ] **D4. Lib de dados:** `@dice-roller/rpg-dice-roller`.
+
+### Pendências conhecidas (não bloqueiam o uso)
+
+- [ ] **D5.** **Editar post do fórum** foi adiado (a RLS já permite; falta só a
+  UI). Quer que eu implemente?
+- [ ] **D6.** Presença/chat usam canais Realtime **públicos** (qualquer usuário
+  logado poderia entrar num canal se soubesse o id da mesa). Para um grupo
+  privado é aceitável; dá para endurecer com Realtime Authorization depois se
+  quiser.
+
+---
+
+## O que já validei por conta própria (não precisa refazer)
+
+- ✅ `build` + `lint` + `typecheck` verdes em todas as fatias das Fases 1 e 2.
+- ✅ Migrations 1 e 2 aplicadas em Postgres 16 local: sem erro e **idempotentes**.
+- ✅ **RLS testada** com 3 usuários simulados (Mestre/Jogador/estranho): criação
+  de mesa, convite, isolamento entre mesas, ficha/template só do dono, chat.
+- ✅ Funções de parse/validação da ficha e o parser de dados testados em runtime.
+
+O que **não** dá para eu testar sem o seu projeto: envio real de magic link,
+fluxo de sessão no navegador e os eventos de tempo real (serviço gerenciado do
+Supabase). É o foco das Partes B e C acima.

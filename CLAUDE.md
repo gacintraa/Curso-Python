@@ -58,7 +58,7 @@ Chaves da modelagem flexível:
 
 - **Fase 0** — Planejamento. Concluída.
 - **Fase 1** — MVP assíncrono (auth, mesa, template, ficha, fórum, dados). Sem tempo real. **Código implementado** (fatias 1.0–1.8); falta verificação num Supabase real e o item adiado "editar post". → `todo.md`.
-- **Fase 2** — Tempo real (Supabase Realtime + presença).
+- **Fase 2** — Tempo real (Supabase Realtime + presença). **Código implementado** (fatias 2.0–2.4): rolagens/fórum/chat ao vivo + presença. Validação num Supabase real em `VALIDACOES.md`.
 - **Fase 3** — Mapa/combate tático (Konva).
 - **Fase 4** — Polimento + deploy.
 
