@@ -1,0 +1,284 @@
+/**
+ * Tipos do banco (schema `public`), no formato que o cliente Supabase espera.
+ * Escritos à mão a partir de supabase/migrations/. Quando o projeto tiver a
+ * Supabase CLI, dá para regenerar com:
+ *   supabase gen types typescript --local > types/database.ts
+ */
+
+export type Json =
+  | string
+  | number
+  | boolean
+  | null
+  | { [key: string]: Json | undefined }
+  | Json[];
+
+export type PapelMesa = "gm" | "jogador";
+export type TipoPost = "ic" | "ooc";
+
+export type Database = {
+  public: {
+    Tables: {
+      profiles: {
+        Row: {
+          id: string;
+          display_name: string;
+          avatar_url: string | null;
+          created_at: string;
+        };
+        Insert: {
+          id: string;
+          display_name: string;
+          avatar_url?: string | null;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          display_name?: string;
+          avatar_url?: string | null;
+          created_at?: string;
+        };
+        Relationships: [];
+      };
+      mesas: {
+        Row: {
+          id: string;
+          nome: string;
+          descricao: string | null;
+          gm_id: string;
+          invite_code: string;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          nome: string;
+          descricao?: string | null;
+          gm_id: string;
+          invite_code?: string;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          nome?: string;
+          descricao?: string | null;
+          gm_id?: string;
+          invite_code?: string;
+          created_at?: string;
+        };
+        Relationships: [];
+      };
+      mesa_membros: {
+        Row: {
+          id: string;
+          mesa_id: string;
+          user_id: string;
+          papel: PapelMesa;
+          joined_at: string;
+        };
+        Insert: {
+          id?: string;
+          mesa_id: string;
+          user_id: string;
+          papel?: PapelMesa;
+          joined_at?: string;
+        };
+        Update: {
+          id?: string;
+          mesa_id?: string;
+          user_id?: string;
+          papel?: PapelMesa;
+          joined_at?: string;
+        };
+        Relationships: [];
+      };
+      ficha_templates: {
+        Row: {
+          id: string;
+          mesa_id: string;
+          schema: Json;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          mesa_id: string;
+          schema?: Json;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          mesa_id?: string;
+          schema?: Json;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      personagens: {
+        Row: {
+          id: string;
+          mesa_id: string;
+          dono_id: string;
+          nome: string;
+          avatar_url: string | null;
+          dados: Json;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          mesa_id: string;
+          dono_id: string;
+          nome: string;
+          avatar_url?: string | null;
+          dados?: Json;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          mesa_id?: string;
+          dono_id?: string;
+          nome?: string;
+          avatar_url?: string | null;
+          dados?: Json;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      forum_threads: {
+        Row: {
+          id: string;
+          mesa_id: string;
+          titulo: string;
+          criado_por: string;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          mesa_id: string;
+          titulo: string;
+          criado_por: string;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          mesa_id?: string;
+          titulo?: string;
+          criado_por?: string;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      forum_posts: {
+        Row: {
+          id: string;
+          thread_id: string;
+          autor_id: string;
+          personagem_id: string | null;
+          tipo: TipoPost;
+          conteudo: string;
+          created_at: string;
+          edited_at: string | null;
+        };
+        Insert: {
+          id?: string;
+          thread_id: string;
+          autor_id: string;
+          personagem_id?: string | null;
+          tipo?: TipoPost;
+          conteudo: string;
+          created_at?: string;
+          edited_at?: string | null;
+        };
+        Update: {
+          id?: string;
+          thread_id?: string;
+          autor_id?: string;
+          personagem_id?: string | null;
+          tipo?: TipoPost;
+          conteudo?: string;
+          created_at?: string;
+          edited_at?: string | null;
+        };
+        Relationships: [];
+      };
+      forum_leituras: {
+        Row: {
+          user_id: string;
+          thread_id: string;
+          last_read_at: string;
+        };
+        Insert: {
+          user_id: string;
+          thread_id: string;
+          last_read_at?: string;
+        };
+        Update: {
+          user_id?: string;
+          thread_id?: string;
+          last_read_at?: string;
+        };
+        Relationships: [];
+      };
+      rolagens: {
+        Row: {
+          id: string;
+          mesa_id: string;
+          autor_id: string;
+          personagem_id: string | null;
+          notacao: string;
+          resultado: Json;
+          total: number;
+          contexto: string | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          mesa_id: string;
+          autor_id: string;
+          personagem_id?: string | null;
+          notacao: string;
+          resultado: Json;
+          total: number;
+          contexto?: string | null;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          mesa_id?: string;
+          autor_id?: string;
+          personagem_id?: string | null;
+          notacao?: string;
+          resultado?: Json;
+          total?: number;
+          contexto?: string | null;
+          created_at?: string;
+        };
+        Relationships: [];
+      };
+    };
+    Views: Record<string, never>;
+    Functions: {
+      join_mesa: {
+        Args: { p_invite_code: string };
+        Returns: string;
+      };
+      is_member: {
+        Args: { p_mesa_id: string };
+        Returns: boolean;
+      };
+      is_gm: {
+        Args: { p_mesa_id: string };
+        Returns: boolean;
+      };
+    };
+    Enums: {
+      papel_mesa: PapelMesa;
+      tipo_post: TipoPost;
+    };
+    CompositeTypes: Record<string, never>;
+  };
+};
