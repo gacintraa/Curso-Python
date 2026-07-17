@@ -103,9 +103,29 @@ supabase/migrations/       SQL versionado (tabelas, RLS, triggers)
 proxy.ts                   renova sessão e protege rotas (antigo middleware)
 ```
 
+## Deploy na Vercel
+
+O app fica na subpasta `mesa/` do repositório — a Vercel precisa saber disso.
+
+1. Em [vercel.com](https://vercel.com), **Add New → Project** e importe o repositório.
+2. Em **Root Directory**, selecione **`mesa`** (não a raiz do repo).
+3. **Framework Preset:** Next.js (detectado automaticamente).
+4. **Environment Variables:** adicione `NEXT_PUBLIC_SUPABASE_URL` e
+   `NEXT_PUBLIC_SUPABASE_ANON_KEY` com os valores do seu projeto Supabase.
+5. **Deploy.**
+6. No **Supabase → Authentication → URL Configuration**, adicione a URL de
+   produção: **Site URL** (ou Redirect URLs) `https://SEU-APP.vercel.app` e
+   `https://SEU-APP.vercel.app/auth/callback`. Sem isso, o magic link de
+   produção não volta para o app.
+
+> As migrations (SQL) continuam sendo aplicadas manualmente no SQL Editor do
+> Supabase — a Vercel só hospeda o front-end/servidor Next.
+
 ## Notas
 
 - **Segurança:** toda tabela tem RLS ativa — só membros da mesa acessam os dados,
   jogador só edita a própria ficha, e o mestre tem permissões ampliadas na sua mesa.
 - **Segredos:** nunca commite `.env.local`. Só o `.env.local.example` (com os
   nomes das variáveis) é versionado.
+- **Tempo real:** rolagens, fórum, chat, tokens do mapa e iniciativa
+  sincronizam via Supabase Realtime; presença mostra quem está online.

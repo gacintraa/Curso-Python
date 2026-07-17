@@ -314,7 +314,7 @@ App scaffolded em **`/mesa`** (isolado do restante do repositório).
 - **Fase 1 — MVP assíncrono (sem tempo real):** setup Next.js + Supabase; auth por convite; criar mesa; GM define template; jogador cria/edita ficha; fórum/threads persistente; rolador que grava resultados. **Código implementado**; validação num Supabase real em `VALIDACOES.md`.
 - **Fase 2 — Tempo real:** Supabase Realtime nas rolagens, no fórum e no chat ao vivo + indicador de presença. **Código implementado**; validação em `VALIDACOES.md`.
 - **Fase 3 — Mapa/combate tático:** upload de mapa (Storage), grid configurável, tokens arrastáveis (Konva) sincronizados; controle de quem move cada token. **Código implementado** (fatias 3.0–3.3); validação num Supabase real em `VALIDACOES.md`.
-- **Fase 4 (opcional) — Polimento:** notificações de novos posts, iniciativa/turnos, tema visual, deploy na Vercel com README.
+- **Fase 4 (opcional) — Polimento:** notificações de novos posts, iniciativa/turnos, tema visual, deploy na Vercel com README. **Código implementado** (fatias 4.1–4.4); validação num Supabase real em `VALIDACOES.md`.
 
 ---
 

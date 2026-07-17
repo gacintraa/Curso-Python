@@ -117,6 +117,22 @@ _Se a imagem não carregar:_ confira A9 (bucket `mapas` público).
 
 ---
 
+## Parte C3 — Validações da Fase 4 (polimento)
+
+- [ ] **P1 (🟡 notificação).** Com o Mestre, poste numa thread do fórum. Como
+  Jogador, o menu da mesa mostra um **número** ao lado de "Fórum". Ao abrir a
+  thread, o número diminui.
+- [ ] **P2 (🟡 iniciativa).** Aba **Mapa** → "Iniciativa": como Mestre, adicione
+  combatentes com valores; a lista ordena do maior para o menor. "Próximo turno"
+  destaca o combatente da vez, e isso aparece na tela do Jogador **ao vivo**.
+- [ ] **P3 (🟢 tema).** O botão 🌙/☀️ no canto superior direito alterna claro/
+  escuro; recarregar mantém a escolha. Sem escolha salva, segue o tema do sistema.
+- [ ] **P4 (🟢 deploy, opcional).** Publicar na Vercel com **Root Directory =
+  `mesa`**, as 2 variáveis de ambiente, e a URL de produção nos redirects do
+  Supabase (passo a passo no `mesa/README.md`).
+
+---
+
 ## Parte D — Decisões que assumi (aprovar ou mudar)
 
 Você pulou as perguntas de esclarecimento no início; segui com o mais simples.
@@ -145,12 +161,15 @@ Se quiser diferente, me avise que eu ajusto.
 
 ## O que já validei por conta própria (não precisa refazer)
 
-- ✅ `build` + `lint` + `typecheck` verdes em todas as fatias das Fases 1, 2 e 3.
-- ✅ Migrations 1, 2 e 3 aplicadas em Postgres 16 local: sem erro e **idempotentes**.
+- ✅ `build` + `lint` + `typecheck` verdes em todas as fatias das Fases 1 a 4.
+- ✅ Migrations 1 a 4 aplicadas em Postgres 16 local: sem erro e **idempotentes**.
 - ✅ **RLS testada** com 3 usuários simulados (Mestre/Jogador/estranho): criação
-  de mesa, convite, isolamento entre mesas, ficha/template só do dono, chat, e
-  **tokens** (jogador move só o próprio; mover token alheio é barrado).
+  de mesa, convite, isolamento entre mesas, ficha/template só do dono, chat,
+  **tokens** (jogador move só o próprio; mover token alheio é barrado) e
+  **iniciativa** (só GM gerencia; jogador lê).
 - ✅ Funções de parse/validação da ficha e o parser de dados testados em runtime.
+- ✅ Tema claro/escuro verificado no HTML/CSS gerados (script inline + `dark:`
+  compilado via `[data-theme=dark]`).
 
 O que **não** dá para eu testar sem o seu projeto: envio real de magic link,
 fluxo de sessão no navegador e os eventos de tempo real (serviço gerenciado do
