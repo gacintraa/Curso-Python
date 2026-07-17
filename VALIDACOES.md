@@ -22,16 +22,21 @@ Legenda de esforço: 🟢 rápido · 🟡 precisa de 2 contas/2 navegadores.
   Esperado: "Success. No rows returned".
 - [ ] **A4.** Aplicar a **migration 2** (mesmo processo com
   `mesa/supabase/migrations/20260718120000_realtime_e_chat.sql`).
-- [ ] **A5.** Auth → URL Configuration: **Site URL** = `http://localhost:3000`;
+- [ ] **A5.** Aplicar a **migration 3** (mesmo processo com
+  `mesa/supabase/migrations/20260719120000_mapas_tokens.sql`). Ela cria as
+  tabelas do mapa **e** o bucket de Storage `mapas`.
+- [ ] **A6.** Auth → URL Configuration: **Site URL** = `http://localhost:3000`;
   **Redirect URLs** += `http://localhost:3000/auth/callback`.
-- [ ] **A6.** Rodar o app: dentro de `mesa/`, `npm install && npm run dev`.
+- [ ] **A7.** Rodar o app: dentro de `mesa/`, `npm install && npm run dev`.
   Esperado: abre em `http://localhost:3000` sem erro no console.
 
 ### Checagem rápida do banco (opcional, no SQL Editor)
 
-- [ ] **A7.** `select tablename from pg_publication_tables where pubname='supabase_realtime';`
-  → deve listar `chat_mensagens`, `rolagens`, `forum_posts`, `forum_threads`.
-  (Se faltar, a migration 2 não foi aplicada.)
+- [ ] **A8.** `select tablename from pg_publication_tables where pubname='supabase_realtime';`
+  → deve listar `chat_mensagens`, `rolagens`, `forum_posts`, `forum_threads`,
+  `mapas`, `tokens`. (Se faltar algo, uma das migrations não foi aplicada.)
+- [ ] **A9.** Storage → deve existir o bucket **`mapas`** (público). Se não
+  existir, a migration 3 não rodou.
 
 ---
 
@@ -85,9 +90,30 @@ Legenda de esforço: 🟢 rápido · 🟡 precisa de 2 contas/2 navegadores.
   **"Online: <nomes>"** com bolinha verde. Ao fechar uma aba, o nome some para o
   outro em alguns segundos.
 
-_Se o tempo real não funcionar:_ confira A4/A7 (publicação Realtime) e se o
+_Se o tempo real não funcionar:_ confira A5/A8 (publicação Realtime) e se o
 projeto Supabase está no ar. O Realtime respeita a RLS — só membros da mesa
 recebem os eventos.
+
+---
+
+## Parte C2 — Validações da Fase 3 (mapa tático)
+
+> Aba **Mapa**. Ainda com Mestre e Jogador em 2 navegadores.
+
+- [ ] **CM1 (🟢 upload, só GM).** Como Mestre, em "Mapas", dê um nome, escolha
+  uma imagem, ajuste o `grid` e "Subir mapa". O mapa aparece como **ativo** e o
+  tabuleiro renderiza a imagem com a grade por cima.
+- [ ] **CM2 (🟢 tokens, só GM).** Em "Tokens", adicione um token (rótulo, cor) e
+  escolha "quem move" (o Jogador). O token aparece no tabuleiro.
+- [ ] **CM3 (🟡 mover + sync).** O **Jogador** arrasta o token dele → a posição
+  "encaixa" na grade e aparece no tabuleiro do **Mestre sem recarregar**.
+- [ ] **CM4 (🟡 permissão).** O Jogador tenta arrastar um token que **não** é
+  dele (ex.: um NPC do Mestre) → não deve conseguir mover. O Mestre move
+  qualquer token.
+- [ ] **CM5 (🟢 trocar/excluir mapa).** Suba um segundo mapa, use "ativar" para
+  alternar, e "excluir" um mapa. O tabuleiro reflete o mapa ativo.
+
+_Se a imagem não carregar:_ confira A9 (bucket `mapas` público).
 
 ---
 
@@ -110,15 +136,20 @@ Se quiser diferente, me avise que eu ajusto.
   logado poderia entrar num canal se soubesse o id da mesa). Para um grupo
   privado é aceitável; dá para endurecer com Realtime Authorization depois se
   quiser.
+- [ ] **D7.** O bucket de Storage `mapas` é de **leitura pública** (as imagens de
+  mapa são acessíveis por URL). Simplifica o carregamento no tabuleiro; para um
+  grupo privado é aceitável. Dá para trocar por bucket privado + URLs assinadas
+  depois, se preferir.
 
 ---
 
 ## O que já validei por conta própria (não precisa refazer)
 
-- ✅ `build` + `lint` + `typecheck` verdes em todas as fatias das Fases 1 e 2.
-- ✅ Migrations 1 e 2 aplicadas em Postgres 16 local: sem erro e **idempotentes**.
+- ✅ `build` + `lint` + `typecheck` verdes em todas as fatias das Fases 1, 2 e 3.
+- ✅ Migrations 1, 2 e 3 aplicadas em Postgres 16 local: sem erro e **idempotentes**.
 - ✅ **RLS testada** com 3 usuários simulados (Mestre/Jogador/estranho): criação
-  de mesa, convite, isolamento entre mesas, ficha/template só do dono, chat.
+  de mesa, convite, isolamento entre mesas, ficha/template só do dono, chat, e
+  **tokens** (jogador move só o próprio; mover token alheio é barrado).
 - ✅ Funções de parse/validação da ficha e o parser de dados testados em runtime.
 
 O que **não** dá para eu testar sem o seu projeto: envio real de magic link,
