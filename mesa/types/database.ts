@@ -283,6 +283,81 @@ export type Database = {
         };
         Relationships: [];
       };
+      mapas: {
+        Row: {
+          id: string;
+          mesa_id: string;
+          nome: string;
+          imagem_url: string;
+          grid_size: number;
+          largura: number;
+          altura: number;
+          ativo: boolean;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          mesa_id: string;
+          nome: string;
+          imagem_url: string;
+          grid_size?: number;
+          largura?: number;
+          altura?: number;
+          ativo?: boolean;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          mesa_id?: string;
+          nome?: string;
+          imagem_url?: string;
+          grid_size?: number;
+          largura?: number;
+          altura?: number;
+          ativo?: boolean;
+          created_at?: string;
+        };
+        Relationships: [];
+      };
+      tokens: {
+        Row: {
+          id: string;
+          mapa_id: string;
+          personagem_id: string | null;
+          dono_id: string | null;
+          label: string;
+          cor: string;
+          imagem_url: string | null;
+          x: number;
+          y: number;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          mapa_id: string;
+          personagem_id?: string | null;
+          dono_id?: string | null;
+          label?: string;
+          cor?: string;
+          imagem_url?: string | null;
+          x?: number;
+          y?: number;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          mapa_id?: string;
+          personagem_id?: string | null;
+          dono_id?: string | null;
+          label?: string;
+          cor?: string;
+          imagem_url?: string | null;
+          x?: number;
+          y?: number;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
     };
     Views: Record<string, never>;
     Functions: {
