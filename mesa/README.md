@@ -16,6 +16,11 @@ estão na raiz do repositório: [`spec.md`](../spec.md), [`todo.md`](../todo.md)
 
 ---
 
+> **Nunca mexeu no Supabase?** Comece pelo
+> [`TUTORIAL-SUPABASE.md`](./TUTORIAL-SUPABASE.md) — um guia sem jargão de como
+> operar o painel (chaves, migrations, login, Storage, tempo real e problemas
+> comuns).
+
 ## Setup passo a passo
 
 ### 1. Criar o projeto no Supabase
