@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { PresenceBar } from "./presence-bar";
 
 export default async function MesaLayout({
   children,
@@ -24,6 +25,12 @@ export default async function MesaLayout({
     .eq("id", mesaId)
     .single();
   if (!mesa) notFound();
+
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("display_name")
+    .eq("id", user.id)
+    .single();
 
   const isGm = mesa.gm_id === user.id;
   const nav = [
@@ -53,6 +60,11 @@ export default async function MesaLayout({
             </Link>
           ))}
         </nav>
+        <PresenceBar
+          mesaId={mesaId}
+          meuId={user.id}
+          displayName={profile?.display_name ?? "Alguém"}
+        />
       </header>
 
       <div className="py-6">{children}</div>
