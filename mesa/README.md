@@ -1,36 +1,111 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Mesa — app de RPG de mesa
 
-## Getting Started
+App privado de RPG híbrido (assíncrono estilo play-by-post + síncrono em tempo real).
+Este diretório (`/mesa`) contém o app Next.js. A especificação e o planejamento
+estão na raiz do repositório: [`spec.md`](../spec.md), [`todo.md`](../todo.md),
+[`CLAUDE.md`](../CLAUDE.md).
 
-First, run the development server:
+> **Fase atual:** Fase 1 (MVP assíncrono) — auth por convite, mesas, template de
+> ficha, ficha, fórum e dados. Sem tempo real ainda (isso é a Fase 2).
+
+## Stack
+
+- Next.js 16 (App Router) + React 19 + TypeScript + Tailwind CSS 4
+- Supabase: Postgres + Auth (magic link) + (Storage/Realtime nas fases seguintes)
+- Rolador de dados: `@dice-roller/rpg-dice-roller`
+
+---
+
+## Setup passo a passo
+
+### 1. Criar o projeto no Supabase
+
+1. Acesse [supabase.com](https://supabase.com), crie uma conta e um **New project** (free tier).
+2. Guarde a senha do banco (não é usada pelo app, mas o Supabase pede).
+3. Em **Project Settings → API**, copie:
+   - **Project URL** → `NEXT_PUBLIC_SUPABASE_URL`
+   - **anon public** key → `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+
+### 2. Configurar as variáveis de ambiente
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+cp .env.local.example .env.local
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Edite `.env.local` e cole a URL e a anon key. (`.env.local` é git-ignored.)
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### 3. Criar as tabelas (migration)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+No painel do Supabase, abra **SQL Editor → New query**, cole o conteúdo de
+[`supabase/migrations/20260717120000_schema_inicial.sql`](./supabase/migrations/)
+e clique em **Run**. Isso cria tabelas, funções, triggers e as políticas de
+segurança (RLS). O script é idempotente — pode rodar de novo sem quebrar.
 
-## Learn More
+### 4. Configurar o Auth (magic link)
 
-To learn more about Next.js, take a look at the following resources:
+Em **Authentication → URL Configuration**:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- **Site URL:** `http://localhost:3000`
+- **Redirect URLs:** adicione `http://localhost:3000/auth/callback`
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+(O provedor de e-mail já vem habilitado. No free tier o Supabase envia os magic
+links por e-mail real, com limite de taxa — suficiente para um grupo pequeno.)
 
-## Deploy on Vercel
+Quando publicar na Vercel, adicione também a URL de produção
+(`https://SEU-APP.vercel.app` e `.../auth/callback`).
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+### 5. Rodar o app
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+npm install
+npm run dev
+```
+
+Abra <http://localhost:3000>.
+
+---
+
+## Como usar (fluxo da Fase 1)
+
+1. **Entrar:** clique em *Entrar*, informe seu e-mail e clique no link recebido.
+2. **Criar mesa (mestre):** em *Minhas mesas*, crie uma mesa — você vira o GM.
+3. **Convidar:** na *Visão geral* da mesa, copie o **código de convite** e mande
+   para os amigos. Eles entram em *Minhas mesas → Entrar por convite*.
+4. **Template da ficha (mestre):** aba *Config* — defina seções e campos
+   (número, texto, sim/não, lista…).
+5. **Ficha (jogador):** aba *Ficha* — preencha e salve seu personagem.
+6. **Fórum:** aba *Fórum* — crie threads e poste in-character (como o personagem)
+   ou out-of-character. Threads com novidades ficam marcadas.
+7. **Dados:** aba *Dados* — role com notação padrão (`3d20`, `2d6+4`, `4d6dl1`)
+   e veja o histórico da mesa.
+
+---
+
+## Comandos
+
+- `npm run dev` — desenvolvimento em `localhost:3000`
+- `npm run build` / `npm run start` — build e execução de produção
+- `npm run lint` — ESLint
+
+## Estrutura
+
+```
+app/                       rotas (App Router)
+  login/                   login por magic link
+  auth/                    callback e signout
+  mesas/                   lista, criar/entrar, e área da mesa [mesaId]/
+lib/supabase/              clients browser/server + proxy de sessão
+lib/ficha/                 tipos + validação do template
+lib/dados/                 wrapper do rolador de dados
+components/                UI reutilizável (ficha, copy-code)
+types/database.ts          tipos do banco (schema public)
+supabase/migrations/       SQL versionado (tabelas, RLS, triggers)
+proxy.ts                   renova sessão e protege rotas (antigo middleware)
+```
+
+## Notas
+
+- **Segurança:** toda tabela tem RLS ativa — só membros da mesa acessam os dados,
+  jogador só edita a própria ficha, e o mestre tem permissões ampliadas na sua mesa.
+- **Segredos:** nunca commite `.env.local`. Só o `.env.local.example` (com os
+  nomes das variáveis) é versionado.

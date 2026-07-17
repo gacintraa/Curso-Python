@@ -38,11 +38,12 @@ App em `/mesa` (isolado do resto do repo). Ver §10 de `spec.md` para a árvore 
 
 ## Comandos (dentro de `/mesa`)
 
-> O projeto ainda não foi scaffolded (isso é a primeira fatia da Fase 1). Após o scaffold:
+> O app já foi scaffolded (Fase 1). Setup passo a passo em [`mesa/README.md`](./mesa/README.md).
 
 - `npm run dev` — sobe o app em `localhost:3000`.
 - `npm run build` / `npm run start` — build de produção.
 - `npm run lint` — ESLint.
+- Migration inicial: aplicar `mesa/supabase/migrations/*.sql` no SQL Editor do Supabase.
 
 ## Modelo de dados (essencial)
 
@@ -55,8 +56,8 @@ Chaves da modelagem flexível:
 
 ## Fases (não pular sem aprovação)
 
-- **Fase 0** — Planejamento (este commit). Aguardando aprovação.
-- **Fase 1** — MVP assíncrono (auth, mesa, template, ficha, fórum, dados). Sem tempo real. → `todo.md`.
+- **Fase 0** — Planejamento. Concluída.
+- **Fase 1** — MVP assíncrono (auth, mesa, template, ficha, fórum, dados). Sem tempo real. **Código implementado** (fatias 1.0–1.8); falta verificação num Supabase real e o item adiado "editar post". → `todo.md`.
 - **Fase 2** — Tempo real (Supabase Realtime + presença).
 - **Fase 3** — Mapa/combate tático (Konva).
 - **Fase 4** — Polimento + deploy.
