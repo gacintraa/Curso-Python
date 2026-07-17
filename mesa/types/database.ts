@@ -319,6 +319,33 @@ export type Database = {
         };
         Relationships: [];
       };
+      combate_iniciativa: {
+        Row: {
+          id: string;
+          mesa_id: string;
+          nome: string;
+          iniciativa: number;
+          atual: boolean;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          mesa_id: string;
+          nome: string;
+          iniciativa?: number;
+          atual?: boolean;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          mesa_id?: string;
+          nome?: string;
+          iniciativa?: number;
+          atual?: boolean;
+          created_at?: string;
+        };
+        Relationships: [];
+      };
       tokens: {
         Row: {
           id: string;

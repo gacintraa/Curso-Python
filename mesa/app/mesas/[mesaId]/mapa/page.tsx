@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { MapManager, type MapaResumo } from "./map-manager";
 import { BoardWrapper } from "./board-wrapper";
 import { TokenManager } from "./token-manager";
+import { InitiativeTracker, type CombatenteRow } from "./initiative-tracker";
 import type { TokenRow } from "./board";
 
 export default async function MapaPage({
@@ -62,8 +63,19 @@ export default async function MapaPage({
     grid_size: m.grid_size,
   }));
 
+  const { data: combate } = await supabase
+    .from("combate_iniciativa")
+    .select("id, nome, iniciativa, atual, created_at")
+    .eq("mesa_id", mesaId);
+
   return (
     <div className="flex flex-col gap-5">
+      <InitiativeTracker
+        mesaId={mesaId}
+        initial={(combate as CombatenteRow[]) ?? []}
+        isGm={isGm}
+      />
+
       {isGm && <MapManager mesaId={mesaId} mapas={resumos} />}
 
       {ativo ? (
