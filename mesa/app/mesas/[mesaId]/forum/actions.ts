@@ -77,6 +77,30 @@ export async function createPostAction(
   redirect(`/mesas/${mesaId}/forum/${threadId}`);
 }
 
+/** Edita um post. A RLS permite ao autor (ou ao GM) atualizar. */
+export async function editPostAction(
+  postId: string,
+  conteudo: string,
+): Promise<{ ok?: boolean; error?: string; edited_at?: string }> {
+  const texto = conteudo.trim();
+  if (!texto) return { error: "O post não pode ficar vazio." };
+
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return { error: "Sessão expirada. Entre novamente." };
+
+  const edited_at = new Date().toISOString();
+  const { error } = await supabase
+    .from("forum_posts")
+    .update({ conteudo: texto, edited_at })
+    .eq("id", postId);
+  if (error) return { error: error.message };
+
+  return { ok: true, edited_at };
+}
+
 /** Marca a thread como lida agora (chamado ao abrir a thread). */
 export async function markReadAction(threadId: string): Promise<void> {
   const supabase = await createClient();

@@ -69,7 +69,7 @@ Cada fatia é pequena e testável. Ao final de cada uma há **como testar** e o 
 - [x] Listar threads da mesa (`/mesas/[mesaId]/forum`), ordenadas por atividade recente.
 - [x] Criar thread; abrir thread e ver posts em ordem cronológica.
 - [x] Criar post IC (escolhendo o personagem) ou OOC.
-- [ ] Editar próprio post — **adiado** (RLS já permite; falta só a UI). Não é essencial ao MVP.
+- [x] Editar próprio post (autor ou GM), com selo "editado".
 - [x] Marcação de "novos": comparar `created_at` dos posts com `forum_leituras.last_read_at`; atualizar leitura ao abrir a thread.
 - **Testar:** A cria thread e posta; B vê badge de novidade, abre, badge some; posts IC mostram o personagem.
 - **Pronto:** histórico persistente relido; novidades marcadas por usuário.

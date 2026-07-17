@@ -25,9 +25,16 @@ export default async function ThreadPage({
     .single();
   if (!thread) notFound();
 
+  const { data: mesa } = await supabase
+    .from("mesas")
+    .select("gm_id")
+    .eq("id", mesaId)
+    .single();
+  const isGm = mesa?.gm_id === user.id;
+
   const { data: posts } = await supabase
     .from("forum_posts")
-    .select("id, autor_id, personagem_id, tipo, conteudo, created_at")
+    .select("id, autor_id, personagem_id, tipo, conteudo, created_at, edited_at")
     .eq("thread_id", threadId)
     .order("created_at", { ascending: true });
 
@@ -75,6 +82,8 @@ export default async function ThreadPage({
 
       <PostsLive
         threadId={threadId}
+        meuId={user.id}
+        isGm={isGm}
         initial={(posts as PostRow[]) ?? []}
         autorNomes={autorNomes}
         persNomes={persNomes}
