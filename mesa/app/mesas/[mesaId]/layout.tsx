@@ -1,0 +1,60 @@
+import Link from "next/link";
+import { notFound, redirect } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
+
+export default async function MesaLayout({
+  children,
+  params,
+}: {
+  children: React.ReactNode;
+  params: Promise<{ mesaId: string }>;
+}) {
+  const { mesaId } = await params;
+
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) redirect("/login");
+
+  // RLS: só volta se o usuário for membro desta mesa.
+  const { data: mesa } = await supabase
+    .from("mesas")
+    .select("id, nome, gm_id")
+    .eq("id", mesaId)
+    .single();
+  if (!mesa) notFound();
+
+  const isGm = mesa.gm_id === user.id;
+  const nav = [
+    { href: `/mesas/${mesaId}`, label: "Visão geral" },
+    { href: `/mesas/${mesaId}/ficha`, label: "Ficha" },
+    { href: `/mesas/${mesaId}/forum`, label: "Fórum" },
+    { href: `/mesas/${mesaId}/dados`, label: "Dados" },
+    ...(isGm ? [{ href: `/mesas/${mesaId}/config`, label: "Config" }] : []),
+  ];
+
+  return (
+    <div className="mx-auto w-full max-w-4xl px-6 py-8">
+      <header className="border-b border-gray-200 pb-3 dark:border-gray-800">
+        <Link href="/mesas" className="text-sm text-gray-500 hover:underline">
+          ← Minhas mesas
+        </Link>
+        <h1 className="mt-1 text-2xl font-bold">{mesa.nome}</h1>
+        <nav className="mt-3 flex flex-wrap gap-1">
+          {nav.map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              className="rounded-md px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-800"
+            >
+              {item.label}
+            </Link>
+          ))}
+        </nav>
+      </header>
+
+      <div className="py-6">{children}</div>
+    </div>
+  );
+}
