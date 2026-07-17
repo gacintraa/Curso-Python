@@ -2,14 +2,8 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { PostForm } from "./post-form";
+import { PostsLive, type PostRow } from "./posts-live";
 import { MarkRead } from "./mark-read";
-
-function formatarData(iso: string): string {
-  return new Date(iso).toLocaleString("pt-BR", {
-    dateStyle: "short",
-    timeStyle: "short",
-  });
-}
 
 export default async function ThreadPage({
   params,
@@ -37,20 +31,20 @@ export default async function ThreadPage({
     .eq("thread_id", threadId)
     .order("created_at", { ascending: true });
 
-  // Nomes de autores e personagens (mapas simples, evita joins tipados).
-  const autorIds = [...new Set(posts?.map((p) => p.autor_id) ?? [])];
-  const persIds = [
-    ...new Set(
-      posts?.map((p) => p.personagem_id).filter((v): v is string => !!v) ?? [],
-    ),
-  ];
+  // Mapas de nomes (todos os membros e personagens da mesa) para resolver
+  // autor/personagem, inclusive nos posts que chegarem ao vivo.
+  const { data: membros } = await supabase
+    .from("mesa_membros")
+    .select("user_id")
+    .eq("mesa_id", mesaId);
+  const memberIds = membros?.map((m) => m.user_id) ?? [];
 
   const [{ data: perfis }, { data: personagens }, { data: meusPers }] =
     await Promise.all([
-      supabase.from("profiles").select("id, display_name").in("id", autorIds),
-      persIds.length
-        ? supabase.from("personagens").select("id, nome").in("id", persIds)
-        : Promise.resolve({ data: [] as { id: string; nome: string }[] }),
+      memberIds.length
+        ? supabase.from("profiles").select("id, display_name").in("id", memberIds)
+        : Promise.resolve({ data: [] as { id: string; display_name: string }[] }),
+      supabase.from("personagens").select("id, nome").eq("mesa_id", mesaId),
       supabase
         .from("personagens")
         .select("id, nome")
@@ -58,8 +52,12 @@ export default async function ThreadPage({
         .eq("dono_id", user.id),
     ]);
 
-  const nomeAutor = new Map(perfis?.map((p) => [p.id, p.display_name]));
-  const nomePers = new Map(personagens?.map((p) => [p.id, p.nome]));
+  const autorNomes = Object.fromEntries(
+    (perfis ?? []).map((p) => [p.id, p.display_name]),
+  );
+  const persNomes = Object.fromEntries(
+    (personagens ?? []).map((p) => [p.id, p.nome]),
+  );
 
   return (
     <div className="flex flex-col gap-5">
@@ -75,36 +73,12 @@ export default async function ThreadPage({
         <h2 className="mt-1 text-lg font-semibold">{thread.titulo}</h2>
       </div>
 
-      <ul className="flex flex-col gap-3">
-        {posts?.map((post) => (
-          <li
-            key={post.id}
-            className="rounded-lg border border-gray-200 p-3 dark:border-gray-800"
-          >
-            <div className="mb-1 flex items-center gap-2 text-sm">
-              {post.tipo === "ic" ? (
-                <span className="font-semibold">
-                  {nomePers.get(post.personagem_id ?? "") ?? "Personagem"}
-                </span>
-              ) : (
-                <span className="font-semibold text-gray-500">
-                  {nomeAutor.get(post.autor_id) ?? "—"}{" "}
-                  <span className="font-normal">(OOC)</span>
-                </span>
-              )}
-              <span className="text-xs text-gray-400">
-                {formatarData(post.created_at)}
-              </span>
-            </div>
-            <p className="whitespace-pre-wrap text-sm">{post.conteudo}</p>
-          </li>
-        ))}
-        {(!posts || posts.length === 0) && (
-          <li className="text-sm text-gray-500">
-            Nenhum post ainda. Escreva o primeiro.
-          </li>
-        )}
-      </ul>
+      <PostsLive
+        threadId={threadId}
+        initial={(posts as PostRow[]) ?? []}
+        autorNomes={autorNomes}
+        persNomes={persNomes}
+      />
 
       <PostForm
         mesaId={mesaId}
