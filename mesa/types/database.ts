@@ -259,6 +259,30 @@ export type Database = {
         };
         Relationships: [];
       };
+      chat_mensagens: {
+        Row: {
+          id: string;
+          mesa_id: string;
+          autor_id: string;
+          conteudo: string;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          mesa_id: string;
+          autor_id: string;
+          conteudo: string;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          mesa_id?: string;
+          autor_id?: string;
+          conteudo?: string;
+          created_at?: string;
+        };
+        Relationships: [];
+      };
     };
     Views: Record<string, never>;
     Functions: {

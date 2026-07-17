@@ -30,6 +30,7 @@ export default async function MesaLayout({
     { href: `/mesas/${mesaId}`, label: "Visão geral" },
     { href: `/mesas/${mesaId}/ficha`, label: "Ficha" },
     { href: `/mesas/${mesaId}/forum`, label: "Fórum" },
+    { href: `/mesas/${mesaId}/chat`, label: "Chat" },
     { href: `/mesas/${mesaId}/dados`, label: "Dados" },
     ...(isGm ? [{ href: `/mesas/${mesaId}/config`, label: "Config" }] : []),
   ];
