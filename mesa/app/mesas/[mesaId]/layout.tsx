@@ -33,10 +33,23 @@ export default async function MesaLayout({
     .single();
 
   const isGm = mesa.gm_id === user.id;
-  const nav = [
+
+  // Contador de threads do fórum com novidades (para o badge no menu).
+  const [{ data: threads }, { data: leituras }] = await Promise.all([
+    supabase.from("forum_threads").select("id, updated_at").eq("mesa_id", mesaId),
+    supabase.from("forum_leituras").select("thread_id, last_read_at").eq("user_id", user.id),
+  ]);
+  const lidoEm = new Map(leituras?.map((l) => [l.thread_id, l.last_read_at]));
+  const naoLidas =
+    threads?.filter((t) => {
+      const lido = lidoEm.get(t.id);
+      return !lido || t.updated_at > lido;
+    }).length ?? 0;
+
+  const nav: { href: string; label: string; badge?: number }[] = [
     { href: `/mesas/${mesaId}`, label: "Visão geral" },
     { href: `/mesas/${mesaId}/ficha`, label: "Ficha" },
-    { href: `/mesas/${mesaId}/forum`, label: "Fórum" },
+    { href: `/mesas/${mesaId}/forum`, label: "Fórum", badge: naoLidas },
     { href: `/mesas/${mesaId}/chat`, label: "Chat" },
     { href: `/mesas/${mesaId}/mapa`, label: "Mapa" },
     { href: `/mesas/${mesaId}/dados`, label: "Dados" },
@@ -55,9 +68,14 @@ export default async function MesaLayout({
             <Link
               key={item.href}
               href={item.href}
-              className="rounded-md px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-800"
+              className="flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-800"
             >
               {item.label}
+              {item.badge ? (
+                <span className="inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-blue-600 px-1 text-[10px] font-semibold text-white">
+                  {item.badge}
+                </span>
+              ) : null}
             </Link>
           ))}
         </nav>
