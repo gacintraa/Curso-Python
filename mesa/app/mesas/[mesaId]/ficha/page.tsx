@@ -34,7 +34,7 @@ export default async function FichaPage({
 
   const { data: personagens } = await supabase
     .from("personagens")
-    .select("id, nome, dados, dono_id")
+    .select("id, nome, dados, dono_id, avatar_url")
     .eq("mesa_id", mesaId)
     .order("created_at", { ascending: true });
 
@@ -63,6 +63,7 @@ export default async function FichaPage({
                   id: minha.id,
                   nome: minha.nome,
                   dados: (minha.dados as FichaDados) ?? {},
+                  avatarUrl: minha.avatar_url,
                 }
               : null
           }
@@ -78,7 +79,13 @@ export default async function FichaPage({
                 key={p.id}
                 className="rounded-lg border border-gray-200 p-4 dark:border-gray-800"
               >
-                <summary className="cursor-pointer font-medium">
+                <summary className="flex cursor-pointer items-center gap-2 font-medium">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={p.avatar_url || "/window.svg"}
+                    alt=""
+                    className="h-8 w-8 rounded object-cover"
+                  />
                   {p.nome}
                 </summary>
                 <div className="mt-3">

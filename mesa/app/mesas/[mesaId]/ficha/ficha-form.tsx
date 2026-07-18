@@ -8,6 +8,7 @@ import type {
   ValorCampo,
 } from "@/lib/ficha/types";
 import { valorInicial, validarDados } from "@/lib/ficha/schema";
+import { createClient } from "@/lib/supabase/client";
 import { saveFichaAction } from "./actions";
 
 function initDados(schema: FichaSchema, existentes?: FichaDados): FichaDados {
@@ -30,15 +31,47 @@ export function FichaForm({
 }: {
   mesaId: string;
   schema: FichaSchema;
-  personagem: { id: string; nome: string; dados: FichaDados } | null;
+  personagem: {
+    id: string;
+    nome: string;
+    dados: FichaDados;
+    avatarUrl: string | null;
+  } | null;
 }) {
   const [nome, setNome] = useState(personagem?.nome ?? "");
   const [dados, setDados] = useState<FichaDados>(() =>
     initDados(schema, personagem?.dados),
   );
+  const [avatarUrl, setAvatarUrl] = useState<string | null>(
+    personagem?.avatarUrl ?? null,
+  );
+  const [enviandoFoto, setEnviandoFoto] = useState(false);
   const [pending, startTransition] = useTransition();
   const [msg, setMsg] = useState<string | null>(null);
   const [mostrarErros, setMostrarErros] = useState(false);
+
+  async function enviarFoto(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setEnviandoFoto(true);
+    setMsg(null);
+    const supabase = createClient();
+    const ext = file.name.split(".").pop() || "png";
+    const path = `${mesaId}/${personagem?.id ?? crypto.randomUUID()}.${ext}`;
+    const { error } = await supabase.storage
+      .from("avatares")
+      .upload(path, file, { upsert: true });
+    if (!error) {
+      const {
+        data: { publicUrl },
+      } = supabase.storage.from("avatares").getPublicUrl(path);
+      // ?t= força o navegador a recarregar quando troca a foto no mesmo caminho.
+      setAvatarUrl(`${publicUrl}?t=${Date.now()}`);
+    } else {
+      setMsg("Não consegui subir a foto.");
+    }
+    setEnviandoFoto(false);
+  }
 
   const erros = useMemo(() => validarDados(schema, dados), [schema, dados]);
 
@@ -58,6 +91,7 @@ export function FichaForm({
         personagemId: personagem?.id ?? null,
         nome,
         dados,
+        avatarUrl,
       });
       setMsg(res.ok ? "Ficha salva!" : (res.error ?? "Erro ao salvar."));
     });
@@ -65,20 +99,44 @@ export function FichaForm({
 
   return (
     <div className="flex flex-col gap-5">
-      <div>
-        <label className="mb-1 block text-sm font-medium">Nome do personagem</label>
-        <input
-          value={nome}
-          onChange={(e) => {
-            setNome(e.target.value);
-            setMsg(null);
-          }}
-          placeholder="Ex.: Aragorn"
-          className="w-full max-w-sm rounded-md border border-gray-300 px-3 py-2 text-sm dark:border-gray-700 dark:bg-gray-900"
-        />
-        {mostrarErros && !nome.trim() && (
-          <p className="mt-1 text-sm text-red-600">Dê um nome ao personagem.</p>
-        )}
+      <div className="flex items-start gap-4">
+        {/* Foto do personagem */}
+        <div className="flex flex-col items-center gap-1">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={avatarUrl || "/window.svg"}
+            alt="Foto do personagem"
+            className="h-20 w-20 rounded-lg border border-gray-300 object-cover dark:border-gray-700"
+          />
+          <label className="cursor-pointer text-xs text-blue-600 hover:underline">
+            {enviandoFoto ? "enviando…" : "trocar foto"}
+            <input
+              type="file"
+              accept="image/*"
+              className="hidden"
+              onChange={enviarFoto}
+              disabled={enviandoFoto}
+            />
+          </label>
+        </div>
+
+        <div className="flex-1">
+          <label className="mb-1 block text-sm font-medium">
+            Nome do personagem
+          </label>
+          <input
+            value={nome}
+            onChange={(e) => {
+              setNome(e.target.value);
+              setMsg(null);
+            }}
+            placeholder="Ex.: Aragorn"
+            className="w-full max-w-sm rounded-md border border-gray-300 px-3 py-2 text-sm dark:border-gray-700 dark:bg-gray-900"
+          />
+          {mostrarErros && !nome.trim() && (
+            <p className="mt-1 text-sm text-red-600">Dê um nome ao personagem.</p>
+          )}
+        </div>
       </div>
 
       {schema.secoes.map((secao) => (

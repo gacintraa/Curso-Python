@@ -28,6 +28,7 @@ export function PostsLive({
   initial,
   autorNomes,
   persNomes,
+  persAvatares,
 }: {
   threadId: string;
   meuId: string;
@@ -35,6 +36,7 @@ export function PostsLive({
   initial: PostRow[];
   autorNomes: Record<string, string>;
   persNomes: Record<string, string>;
+  persAvatares: Record<string, string | null>;
 }) {
   const [posts, setPosts] = useState<PostRow[]>(initial);
   const [editandoId, setEditandoId] = useState<string | null>(null);
@@ -96,7 +98,15 @@ export function PostsLive({
           >
             <div className="mb-1 flex items-center gap-2 text-sm">
               {post.tipo === "ic" ? (
-                <span className="font-semibold">
+                <span className="flex items-center gap-1.5 font-semibold">
+                  {persAvatares[post.personagem_id ?? ""] && (
+                    /* eslint-disable-next-line @next/next/no-img-element */
+                    <img
+                      src={persAvatares[post.personagem_id ?? ""] as string}
+                      alt=""
+                      className="h-6 w-6 rounded-full object-cover"
+                    />
+                  )}
                   {persNomes[post.personagem_id ?? ""] ?? "Personagem"}
                 </span>
               ) : (

@@ -11,6 +11,8 @@ export async function saveFichaAction(input: {
   personagemId: string | null;
   nome: string;
   dados: FichaDados;
+  avatarUrl?: string | null;
+  fichaMd?: string | null;
 }): Promise<{ ok?: boolean; error?: string; id?: string }> {
   const nome = input.nome.trim();
   if (!nome) return { error: "Dê um nome ao personagem." };
@@ -35,11 +37,16 @@ export async function saveFichaAction(input: {
 
   const dados = input.dados as unknown as Json;
 
+  // Campos opcionais só entram no payload se foram informados.
+  const extras: { avatar_url?: string | null; ficha_md?: string | null } = {};
+  if (input.avatarUrl !== undefined) extras.avatar_url = input.avatarUrl;
+  if (input.fichaMd !== undefined) extras.ficha_md = input.fichaMd;
+
   if (input.personagemId) {
     // RLS garante que só o dono edita.
     const { error } = await supabase
       .from("personagens")
-      .update({ nome, dados })
+      .update({ nome, dados, ...extras })
       .eq("id", input.personagemId);
     if (error) return { error: error.message };
     revalidatePath(`/mesas/${input.mesaId}/ficha`);
@@ -48,7 +55,7 @@ export async function saveFichaAction(input: {
 
   const { data, error } = await supabase
     .from("personagens")
-    .insert({ mesa_id: input.mesaId, dono_id: user.id, nome, dados })
+    .insert({ mesa_id: input.mesaId, dono_id: user.id, nome, dados, ...extras })
     .select("id")
     .single();
   if (error) return { error: error.message };

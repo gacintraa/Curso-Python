@@ -120,6 +120,7 @@ export type Database = {
           nome: string;
           avatar_url: string | null;
           dados: Json;
+          ficha_md: string | null;
           created_at: string;
           updated_at: string;
         };
@@ -130,6 +131,7 @@ export type Database = {
           nome: string;
           avatar_url?: string | null;
           dados?: Json;
+          ficha_md?: string | null;
           created_at?: string;
           updated_at?: string;
         };
@@ -140,6 +142,7 @@ export type Database = {
           nome?: string;
           avatar_url?: string | null;
           dados?: Json;
+          ficha_md?: string | null;
           created_at?: string;
           updated_at?: string;
         };

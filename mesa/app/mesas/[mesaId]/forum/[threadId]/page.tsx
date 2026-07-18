@@ -51,7 +51,10 @@ export default async function ThreadPage({
       memberIds.length
         ? supabase.from("profiles").select("id, display_name").in("id", memberIds)
         : Promise.resolve({ data: [] as { id: string; display_name: string }[] }),
-      supabase.from("personagens").select("id, nome").eq("mesa_id", mesaId),
+      supabase
+        .from("personagens")
+        .select("id, nome, avatar_url")
+        .eq("mesa_id", mesaId),
       supabase
         .from("personagens")
         .select("id, nome")
@@ -64,6 +67,9 @@ export default async function ThreadPage({
   );
   const persNomes = Object.fromEntries(
     (personagens ?? []).map((p) => [p.id, p.nome]),
+  );
+  const persAvatares = Object.fromEntries(
+    (personagens ?? []).map((p) => [p.id, p.avatar_url]),
   );
 
   return (
@@ -87,6 +93,7 @@ export default async function ThreadPage({
         initial={(posts as PostRow[]) ?? []}
         autorNomes={autorNomes}
         persNomes={persNomes}
+        persAvatares={persAvatares}
       />
 
       <PostForm
