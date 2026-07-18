@@ -23,11 +23,13 @@ export function ChatLive({
   meuId,
   initial,
   autorNomes,
+  altura = "h-[60vh]",
 }: {
   mesaId: string;
   meuId: string;
   initial: ChatRow[];
   autorNomes: Record<string, string>;
+  altura?: string;
 }) {
   const [msgs, setMsgs] = useState<ChatRow[]>(initial);
   const [texto, setTexto] = useState("");
@@ -65,7 +67,9 @@ export function ChatLive({
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex h-[60vh] flex-col gap-2 overflow-y-auto rounded-lg border border-gray-200 p-3 dark:border-gray-800">
+      <div
+        className={`flex ${altura} flex-col gap-2 overflow-y-auto rounded-lg border border-gray-200 p-3 dark:border-gray-800`}
+      >
         {msgs.length === 0 ? (
           <p className="m-auto text-sm text-gray-500">
             Sem mensagens. Diga oi!

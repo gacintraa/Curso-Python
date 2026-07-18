@@ -46,8 +46,14 @@ export default async function MesaLayout({
       return !lido || t.updated_at > lido;
     }).length ?? 0;
 
-  const nav: { href: string; label: string; badge?: number }[] = [
+  const nav: {
+    href: string;
+    label: string;
+    badge?: number;
+    destaque?: boolean;
+  }[] = [
     { href: `/mesas/${mesaId}`, label: "Visão geral" },
+    { href: `/mesas/${mesaId}/sessao`, label: "⚔ Sessão", destaque: true },
     { href: `/mesas/${mesaId}/ficha`, label: "Ficha" },
     { href: `/mesas/${mesaId}/forum`, label: "Fórum", badge: naoLidas },
     { href: `/mesas/${mesaId}/chat`, label: "Chat" },
@@ -68,7 +74,11 @@ export default async function MesaLayout({
             <Link
               key={item.href}
               href={item.href}
-              className="flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-800"
+              className={
+                item.destaque
+                  ? "btn-primary flex items-center gap-1.5 px-3 py-1.5 text-sm"
+                  : "flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-800"
+              }
             >
               {item.label}
               {item.badge ? (

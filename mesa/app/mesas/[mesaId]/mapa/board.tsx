@@ -24,18 +24,20 @@ export type MapaBoard = {
   altura: number;
 };
 
-const MAX_LARGURA = 760; // largura máxima de exibição (px)
+const MAX_LARGURA_PADRAO = 760; // largura máxima de exibição (px)
 
 export function Board({
   mapa,
   initialTokens,
   meuId,
   isGm,
+  maxWidth = MAX_LARGURA_PADRAO,
 }: {
   mapa: MapaBoard;
   initialTokens: TokenRow[];
   meuId: string;
   isGm: boolean;
+  maxWidth?: number;
 }) {
   const [img, setImg] = useState<HTMLImageElement | null>(null);
   const [tokens, setTokens] = useState<TokenRow[]>(initialTokens);
@@ -82,9 +84,9 @@ export function Board({
     };
   }, [mapa.id]);
 
-  const largura = mapa.largura || img?.naturalWidth || MAX_LARGURA;
-  const altura = mapa.altura || img?.naturalHeight || MAX_LARGURA;
-  const scale = Math.min(1, MAX_LARGURA / largura);
+  const largura = mapa.largura || img?.naturalWidth || maxWidth;
+  const altura = mapa.altura || img?.naturalHeight || maxWidth;
+  const scale = Math.min(1, maxWidth / largura);
   const grid = mapa.grid_size;
 
   async function moverToken(id: string, x: number, y: number) {

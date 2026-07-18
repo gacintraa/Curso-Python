@@ -18,6 +18,7 @@ export function BoardWrapper(props: {
   initialTokens: TokenRow[];
   meuId: string;
   isGm: boolean;
+  maxWidth?: number;
 }) {
   return <Board {...props} />;
 }
