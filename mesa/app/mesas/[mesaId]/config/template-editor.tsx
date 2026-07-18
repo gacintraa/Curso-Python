@@ -10,6 +10,7 @@ import {
   type Secao,
 } from "@/lib/ficha/types";
 import { gerarId } from "@/lib/ficha/schema";
+import { MODELOS } from "@/lib/ficha/modelos";
 import { saveTemplateAction } from "./actions";
 
 function move<T>(arr: T[], from: number, to: number): T[] {
@@ -68,6 +69,21 @@ export function TemplateEditor({
     );
   }
 
+  function carregarModelo(modeloId: string) {
+    const modelo = MODELOS.find((m) => m.id === modeloId);
+    if (!modelo) return;
+    if (
+      secoes.length > 0 &&
+      !confirm(
+        `Isto substitui o template atual pelo modelo "${modelo.nome}". Continuar?`,
+      )
+    ) {
+      return;
+    }
+    // Cópia profunda para não alterar o modelo compartilhado.
+    update(JSON.parse(JSON.stringify(modelo.schema.secoes)));
+  }
+
   function save() {
     startTransition(async () => {
       const res = await saveTemplateAction(mesaId, { secoes });
@@ -77,6 +93,32 @@ export function TemplateEditor({
 
   return (
     <div className="flex flex-col gap-5">
+      <div className="flex flex-wrap items-center gap-2 rounded-lg border border-dashed border-gray-300 p-3 text-sm dark:border-gray-700">
+        <span className="text-gray-600 dark:text-gray-300">
+          Começar de um modelo pronto:
+        </span>
+        <select
+          defaultValue=""
+          onChange={(e) => {
+            carregarModelo(e.target.value);
+            e.target.value = "";
+          }}
+          className="rounded-md border border-gray-300 px-2 py-1 dark:border-gray-700 dark:bg-gray-900"
+        >
+          <option value="" disabled>
+            escolher…
+          </option>
+          {MODELOS.map((m) => (
+            <option key={m.id} value={m.id}>
+              {m.nome}
+            </option>
+          ))}
+        </select>
+        <span className="text-xs text-gray-400">
+          (você pode ajustar tudo depois)
+        </span>
+      </div>
+
       {secoes.map((secao, si) => (
         <section
           key={secao.id}
