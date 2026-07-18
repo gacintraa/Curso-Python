@@ -315,6 +315,7 @@ App scaffolded em **`/mesa`** (isolado do restante do repositório).
 - **Fase 2 — Tempo real:** Supabase Realtime nas rolagens, no fórum e no chat ao vivo + indicador de presença. **Código implementado**; validação em `VALIDACOES.md`.
 - **Fase 3 — Mapa/combate tático:** upload de mapa (Storage), grid configurável, tokens arrastáveis (Konva) sincronizados; controle de quem move cada token. **Código implementado** (fatias 3.0–3.3); validação num Supabase real em `VALIDACOES.md`.
 - **Fase 4 (opcional) — Polimento:** notificações de novos posts, iniciativa/turnos, tema visual, deploy na Vercel com README. **Código implementado** (fatias 4.1–4.4); validação num Supabase real em `VALIDACOES.md`.
+- **Fase 5 (melhorias) — UX/visual e fichas:** tema medieval (CSS/SVG), aba **Sessão** unificada (mapa + iniciativa + chat + rolagens + jogadores ao vivo), fichas prontas (D&D 5e, Call of Cthulhu, Tormenta20) + ficha livre em **Markdown**, e **fotos de personagem** (Storage). **Código implementado** (fatias 5.1–5.5); validação em `VALIDACOES.md`.
 
 ---
 

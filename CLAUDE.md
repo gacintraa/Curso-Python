@@ -61,6 +61,7 @@ Chaves da modelagem flexível:
 - **Fase 2** — Tempo real (Supabase Realtime + presença). **Código implementado** (fatias 2.0–2.4): rolagens/fórum/chat ao vivo + presença. Validação num Supabase real em `VALIDACOES.md`.
 - **Fase 3** — Mapa/combate tático (Konva). **Código implementado** (fatias 3.0–3.3): upload de mapa (Storage), grid, tokens arrastáveis com sync em tempo real e permissão por dono. Validação em `VALIDACOES.md`.
 - **Fase 4** — Polimento + deploy. **Código implementado** (fatias 4.1–4.4): badge de posts não-lidos, iniciativa/turnos (tempo real), tema claro/escuro e guia de deploy na Vercel. Validação em `VALIDACOES.md`.
+- **Fase 5** — Melhorias de UX/visual. **Código implementado** (fatias 5.1–5.5): tema medieval (CSS/SVG), aba **Sessão** unificada, fichas prontas (D&D 5e, CoC, Tormenta20) + ficha em **Markdown**, fotos de personagem (Storage `avatares`). Deps novas: `react-markdown`, `remark-gfm`, `@tailwindcss/typography`, `konva`/`react-konva`. Validação em `VALIDACOES.md`.
 
 ## Regras de trabalho
 

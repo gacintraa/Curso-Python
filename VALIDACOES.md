@@ -22,9 +22,11 @@ Legenda de esforço: 🟢 rápido · 🟡 precisa de 2 contas/2 navegadores.
   Esperado: "Success. No rows returned".
 - [ ] **A4.** Aplicar a **migration 2** (mesmo processo com
   `mesa/supabase/migrations/20260718120000_realtime_e_chat.sql`).
-- [ ] **A5.** Aplicar a **migration 3** (mesmo processo com
-  `mesa/supabase/migrations/20260719120000_mapas_tokens.sql`). Ela cria as
-  tabelas do mapa **e** o bucket de Storage `mapas`.
+- [ ] **A5.** Aplicar as **migrations 3, 4 e 5** (mesmo processo, nesta ordem):
+  - `20260719120000_mapas_tokens.sql` (mapa + bucket `mapas`)
+  - `20260720120000_iniciativa.sql` (iniciativa de combate)
+  - `20260721120000_fase5_avatares_markdown.sql` (fotos de personagem: bucket
+    `avatares` + coluna de ficha em Markdown)
 - [ ] **A6.** Auth → URL Configuration: **Site URL** = `http://localhost:3000`;
   **Redirect URLs** += `http://localhost:3000/auth/callback`.
 - [ ] **A7.** Rodar o app: dentro de `mesa/`, `npm install && npm run dev`.
@@ -34,9 +36,10 @@ Legenda de esforço: 🟢 rápido · 🟡 precisa de 2 contas/2 navegadores.
 
 - [ ] **A8.** `select tablename from pg_publication_tables where pubname='supabase_realtime';`
   → deve listar `chat_mensagens`, `rolagens`, `forum_posts`, `forum_threads`,
-  `mapas`, `tokens`. (Se faltar algo, uma das migrations não foi aplicada.)
-- [ ] **A9.** Storage → deve existir o bucket **`mapas`** (público). Se não
-  existir, a migration 3 não rodou.
+  `mapas`, `tokens`, `combate_iniciativa`. (Se faltar algo, uma das migrations
+  não foi aplicada.)
+- [ ] **A9.** Storage → devem existir os buckets **`mapas`** e **`avatares`**
+  (públicos). Se faltar, a migration 3 ou 5 não rodou.
 
 ---
 
@@ -133,6 +136,27 @@ _Se a imagem não carregar:_ confira A9 (bucket `mapas` público).
 
 ---
 
+## Parte C4 — Validações da Fase 5 (melhorias)
+
+- [ ] **F1 (🟢 visual).** O site tem cara medieval: fundo com textura, títulos em
+  fonte de display, botões em tom borgonha/ouro. (Para usar uma imagem de fundo
+  sua, veja "Trocar o fundo" no `mesa/README.md`.)
+- [ ] **F2 (🟢 aba Sessão).** A aba **⚔ Sessão** aparece em destaque. Nela veem-se,
+  numa tela só: iniciativa/turnos, mapa, log de rolagens, jogadores e chat.
+- [ ] **F3 (🟡 tudo ao vivo na Sessão).** Com Mestre e Jogador na aba Sessão: uma
+  rolagem, um movimento de token, uma mensagem de chat ou o "Próximo turno"
+  aparecem para o outro **sem recarregar**.
+- [ ] **F4 (🟢 fichas prontas).** Como Mestre, aba **Config** → "Começar de um
+  modelo pronto" → escolha D&D 5e / Call of Cthulhu / Tormenta20 → os campos
+  aparecem no editor; ajuste e salve.
+- [ ] **F5 (🟢 foto de personagem).** Aba **Ficha** → "trocar foto" sobe uma
+  imagem; ela aparece na ficha, na lista de personagens e nos posts IC do fórum.
+- [ ] **F6 (🟢 ficha em Markdown).** Aba **Ficha** → seção "Ficha em Markdown" →
+  escreva ou **importe um .md** → "pré-visualizar" mostra formatado. Funciona
+  mesmo sem template estruturado definido pelo mestre.
+
+---
+
 ## Parte D — Decisões que assumi (aprovar ou mudar)
 
 Você pulou as perguntas de esclarecimento no início; segui com o mais simples.
@@ -161,15 +185,16 @@ Se quiser diferente, me avise que eu ajusto.
 
 ## O que já validei por conta própria (não precisa refazer)
 
-- ✅ `build` + `lint` + `typecheck` verdes em todas as fatias das Fases 1 a 4.
-- ✅ Migrations 1 a 4 aplicadas em Postgres 16 local: sem erro e **idempotentes**.
+- ✅ `build` + `lint` + `typecheck` verdes em todas as fatias das Fases 1 a 5.
+- ✅ Migrations 1 a 5 aplicadas em Postgres 16 local: sem erro e **idempotentes**
+  (inclui a coluna `ficha_md` e o bucket `avatares` da Fase 5).
 - ✅ **RLS testada** com 3 usuários simulados (Mestre/Jogador/estranho): criação
   de mesa, convite, isolamento entre mesas, ficha/template só do dono, chat,
   **tokens** (jogador move só o próprio; mover token alheio é barrado) e
   **iniciativa** (só GM gerencia; jogador lê).
 - ✅ Funções de parse/validação da ficha e o parser de dados testados em runtime.
-- ✅ Tema claro/escuro verificado no HTML/CSS gerados (script inline + `dark:`
-  compilado via `[data-theme=dark]`).
+- ✅ Tema claro/escuro e tema medieval verificados no CSS gerado (fonte de
+  display, `.card`, `.btn-primary`, textura SVG, `prose` do Markdown).
 
 O que **não** dá para eu testar sem o seu projeto: envio real de magic link,
 fluxo de sessão no navegador e os eventos de tempo real (serviço gerenciado do
