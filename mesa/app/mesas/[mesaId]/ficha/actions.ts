@@ -62,3 +62,25 @@ export async function saveFichaAction(input: {
   revalidatePath(`/mesas/${input.mesaId}/ficha`);
   return { ok: true, id: data.id };
 }
+
+/** Salva apenas a ficha livre em Markdown de um personagem (RLS: só o dono). */
+export async function saveFichaMdAction(
+  mesaId: string,
+  personagemId: string,
+  fichaMd: string,
+): Promise<{ ok?: boolean; error?: string }> {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return { error: "Sessão expirada. Entre novamente." };
+
+  const { error } = await supabase
+    .from("personagens")
+    .update({ ficha_md: fichaMd.trim() || null })
+    .eq("id", personagemId);
+  if (error) return { error: error.message };
+
+  revalidatePath(`/mesas/${mesaId}/ficha`);
+  return { ok: true };
+}

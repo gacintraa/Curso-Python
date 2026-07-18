@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@plugin "@tailwindcss/typography";
 
 /* O `dark:` do Tailwind reage ao data-theme="dark" no <html> (definido pelo
    script inline do layout: padrão = tema do sistema, com alternância manual). */
