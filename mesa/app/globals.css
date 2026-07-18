@@ -1,29 +1,89 @@
 @import "tailwindcss";
 
-/* O `dark:` do Tailwind passa a reagir ao atributo data-theme="dark" no <html>,
-   definido pelo script inline do layout (padrão = tema do sistema, com
-   possibilidade de alternância manual salva em localStorage). */
+/* O `dark:` do Tailwind reage ao data-theme="dark" no <html> (definido pelo
+   script inline do layout: padrão = tema do sistema, com alternância manual). */
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #efe6d2; /* pergaminho */
+  --foreground: #2b2118; /* tinta marrom */
+  --accent: #7b2d26; /* borgonha */
+  --accent-fg: #f5ecd8;
 }
 
 :root[data-theme="dark"] {
-  --background: #0a0a0a;
-  --foreground: #ededed;
+  --background: #15120e; /* pedra */
+  --foreground: #e7dcc4;
+  --accent: #c8a24a; /* ouro */
+  --accent-fg: #1a1509;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-accent: var(--accent);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-cinzel);
 }
 
 body {
-  background: var(--background);
   color: var(--foreground);
   font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+
+  /* Fundo medieval: cor base + textura SVG sutil (losangos), fixa ao rolar. */
+  background-color: var(--background);
+  background-image:
+    radial-gradient(
+      1200px 700px at 50% -10%,
+      rgba(0, 0, 0, 0.05),
+      transparent 60%
+    ),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Cpath d='M24 0 L48 24 L24 48 L0 24 Z' fill='none' stroke='%23997a4a' stroke-opacity='0.07'/%3E%3C/svg%3E");
+  background-attachment: fixed;
+}
+
+/* === TROCAR O FUNDO POR UMA IMAGEM ========================================
+   Coloque um arquivo em  mesa/public/fundo.jpg  e descomente o bloco abaixo
+   (uma imagem medieval/fantasia funciona bem). O gradiente escurece a foto
+   para o texto continuar legível.
+--------------------------------------------------------------------------- */
+/*
+body {
+  background-image:
+    linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.6)),
+    url("/fundo.jpg");
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+}
+*/
+
+/* Título com a fonte de display (Cinzel). */
+.titulo-medieval {
+  font-family: var(--font-cinzel), Georgia, serif;
+  letter-spacing: 0.02em;
+}
+
+/* Painel estilo "pergaminho" (leve, translúcido sobre o fundo). */
+.card {
+  background: color-mix(in srgb, var(--background) 82%, white 18%);
+  border: 1px solid color-mix(in srgb, var(--foreground) 18%, transparent);
+  border-radius: 0.6rem;
+  backdrop-filter: blur(2px);
+}
+:root[data-theme="dark"] .card {
+  background: color-mix(in srgb, var(--background) 70%, black 30%);
+}
+
+/* Botão principal (cor de destaque do tema). */
+.btn-primary {
+  background: var(--accent);
+  color: var(--accent-fg);
+  border-radius: 0.5rem;
+  font-weight: 600;
+  transition: filter 0.15s ease;
+}
+.btn-primary:hover {
+  filter: brightness(1.08);
 }

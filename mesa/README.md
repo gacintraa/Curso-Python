@@ -126,6 +126,18 @@ O app fica na subpasta `mesa/` do repositório — a Vercel precisa saber disso.
 > As migrations (SQL) continuam sendo aplicadas manualmente no SQL Editor do
 > Supabase — a Vercel só hospeda o front-end/servidor Next.
 
+## Trocar o fundo por uma imagem
+
+O site vem com um tema medieval por CSS (textura sutil). Para usar uma imagem de
+fundo sua (ex.: uma arte medieval/fantasia):
+
+1. Coloque o arquivo em `mesa/public/fundo.jpg`.
+2. Em `mesa/app/globals.css`, descomente o bloco marcado **"TROCAR O FUNDO POR
+   UMA IMAGEM"**.
+
+Pronto — o app passa a usar sua imagem (com um leve escurecimento para o texto
+continuar legível).
+
 ## Notas
 
 - **Segurança:** toda tabela tem RLS ativa — só membros da mesa acessam os dados,

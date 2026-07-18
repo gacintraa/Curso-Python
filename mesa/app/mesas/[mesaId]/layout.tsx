@@ -58,11 +58,11 @@ export default async function MesaLayout({
 
   return (
     <div className="mx-auto w-full max-w-4xl px-6 py-8">
-      <header className="border-b border-gray-200 pb-3 dark:border-gray-800">
-        <Link href="/mesas" className="text-sm text-gray-500 hover:underline">
+      <header className="card mb-4 p-4">
+        <Link href="/mesas" className="text-sm opacity-60 hover:underline">
           ← Minhas mesas
         </Link>
-        <h1 className="mt-1 text-2xl font-bold">{mesa.nome}</h1>
+        <h1 className="titulo-medieval mt-1 text-3xl font-bold">{mesa.nome}</h1>
         <nav className="mt-3 flex flex-wrap gap-1">
           {nav.map((item) => (
             <Link

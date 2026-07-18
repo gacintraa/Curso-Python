@@ -32,7 +32,7 @@ export default function LoginPage() {
         <Link href="/" className="text-sm text-gray-500 hover:underline">
           ← Mesa
         </Link>
-        <h1 className="mt-2 text-2xl font-bold">Entrar</h1>
+        <h1 className="titulo-medieval mt-2 text-3xl font-bold">Entrar</h1>
         <p className="mt-1 text-sm text-gray-600 dark:text-gray-300">
           Informe seu e-mail — enviamos um link de acesso (sem senha).
         </p>
