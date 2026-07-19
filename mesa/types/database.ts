@@ -47,6 +47,7 @@ export type Database = {
           descricao: string | null;
           gm_id: string;
           invite_code: string;
+          dados_rapidos: string[];
           created_at: string;
         };
         Insert: {
@@ -55,6 +56,7 @@ export type Database = {
           descricao?: string | null;
           gm_id: string;
           invite_code?: string;
+          dados_rapidos?: string[];
           created_at?: string;
         };
         Update: {
@@ -63,6 +65,7 @@ export type Database = {
           descricao?: string | null;
           gm_id?: string;
           invite_code?: string;
+          dados_rapidos?: string[];
           created_at?: string;
         };
         Relationships: [];
@@ -319,6 +322,69 @@ export type Database = {
           altura?: number;
           ativo?: boolean;
           created_at?: string;
+        };
+        Relationships: [];
+      };
+      inventario_itens: {
+        Row: {
+          id: string;
+          mesa_id: string;
+          personagem_id: string;
+          nome: string;
+          quantidade: number;
+          descricao: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          mesa_id: string;
+          personagem_id: string;
+          nome: string;
+          quantidade?: number;
+          descricao?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          mesa_id?: string;
+          personagem_id?: string;
+          nome?: string;
+          quantidade?: number;
+          descricao?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      inimigos: {
+        Row: {
+          id: string;
+          mesa_id: string;
+          nome: string;
+          descricao: string | null;
+          atributos: Json;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          mesa_id: string;
+          nome: string;
+          descricao?: string | null;
+          atributos?: Json;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          mesa_id?: string;
+          nome?: string;
+          descricao?: string | null;
+          atributos?: Json;
+          created_at?: string;
+          updated_at?: string;
         };
         Relationships: [];
       };
