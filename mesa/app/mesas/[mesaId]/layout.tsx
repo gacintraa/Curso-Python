@@ -34,32 +34,19 @@ export default async function MesaLayout({
 
   const isGm = mesa.gm_id === user.id;
 
-  // Contador de threads do fórum com novidades (para o badge no menu).
-  const [{ data: threads }, { data: leituras }] = await Promise.all([
-    supabase.from("forum_threads").select("id, updated_at").eq("mesa_id", mesaId),
-    supabase.from("forum_leituras").select("thread_id, last_read_at").eq("user_id", user.id),
-  ]);
-  const lidoEm = new Map(leituras?.map((l) => [l.thread_id, l.last_read_at]));
-  const naoLidas =
-    threads?.filter((t) => {
-      const lido = lidoEm.get(t.id);
-      return !lido || t.updated_at > lido;
-    }).length ?? 0;
-
-  const nav: {
-    href: string;
-    label: string;
-    badge?: number;
-    destaque?: boolean;
-  }[] = [
+  const nav: { href: string; label: string; destaque?: boolean }[] = [
     { href: `/mesas/${mesaId}`, label: "Visão geral" },
     { href: `/mesas/${mesaId}/sessao`, label: "⚔ Sessão", destaque: true },
     { href: `/mesas/${mesaId}/ficha`, label: "Ficha" },
-    { href: `/mesas/${mesaId}/forum`, label: "Fórum", badge: naoLidas },
+    { href: `/mesas/${mesaId}/inventario`, label: "Inventário" },
     { href: `/mesas/${mesaId}/chat`, label: "Chat" },
-    { href: `/mesas/${mesaId}/mapa`, label: "Mapa" },
-    { href: `/mesas/${mesaId}/dados`, label: "Dados" },
-    ...(isGm ? [{ href: `/mesas/${mesaId}/config`, label: "Config" }] : []),
+    ...(isGm
+      ? [
+          { href: `/mesas/${mesaId}/mapa`, label: "Mapa" },
+          { href: `/mesas/${mesaId}/inimigos`, label: "Inimigos" },
+          { href: `/mesas/${mesaId}/config`, label: "Config" },
+        ]
+      : []),
   ];
 
   return (
@@ -81,11 +68,6 @@ export default async function MesaLayout({
               }
             >
               {item.label}
-              {item.badge ? (
-                <span className="inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-blue-600 px-1 text-[10px] font-semibold text-white">
-                  {item.badge}
-                </span>
-              ) : null}
             </Link>
           ))}
         </nav>

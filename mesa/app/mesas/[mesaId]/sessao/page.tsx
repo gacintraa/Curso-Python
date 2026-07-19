@@ -4,7 +4,8 @@ import { BoardWrapper } from "../mapa/board-wrapper";
 import type { TokenRow } from "../mapa/board";
 import { InitiativeTracker, type CombatenteRow } from "../mapa/initiative-tracker";
 import { ChatLive, type ChatRow } from "../chat/chat-live";
-import { RolagensLive, type RolagemRow } from "../dados/rolagens-live";
+import { RolagensLive, type RolagemRow } from "./rolagens-live";
+import { RollPanel } from "./roll-panel";
 
 export default async function SessaoPage({
   params,
@@ -21,7 +22,7 @@ export default async function SessaoPage({
 
   const { data: mesa } = await supabase
     .from("mesas")
-    .select("id, gm_id")
+    .select("id, gm_id, dados_rapidos")
     .eq("id", mesaId)
     .single();
   if (!mesa) notFound();
@@ -89,10 +90,11 @@ export default async function SessaoPage({
     (personagens ?? []).map((p) => [p.id, p.nome]),
   );
 
+  const meuPersonagem =
+    (personagens ?? []).find((p) => p.dono_id === user.id) ?? null;
+
   // Roster: cada jogador com seu personagem (avatar + nome).
-  const persDoDono = new Map(
-    (personagens ?? []).map((p) => [p.dono_id, p]),
-  );
+  const persDoDono = new Map((personagens ?? []).map((p) => [p.dono_id, p]));
   const roster = (perfis ?? []).map((p) => ({
     userId: p.id,
     nome: p.display_name,
@@ -101,8 +103,6 @@ export default async function SessaoPage({
 
   return (
     <div className="flex flex-col gap-4">
-      <h2 className="titulo-medieval text-xl font-semibold">Sessão</h2>
-
       {/* Iniciativa/turnos no topo — mostra "de quem é a vez". */}
       <InitiativeTracker
         mesaId={mesaId}
@@ -110,8 +110,9 @@ export default async function SessaoPage({
         isGm={isGm}
       />
 
-      <div className="grid gap-4 lg:grid-cols-3">
-        <div className="flex flex-col gap-4 lg:col-span-2">
+      {/* Mapa à esquerda (metade da tela) · Chat/dados/rolagens à direita */}
+      <div className="grid gap-4 lg:grid-cols-2">
+        <div className="flex flex-col gap-4">
           <div className="card p-3">
             <h3 className="titulo-medieval mb-2 text-sm font-semibold">Mapa</h3>
             {ativo ? (
@@ -127,7 +128,7 @@ export default async function SessaoPage({
                   initialTokens={(tokens as TokenRow[]) ?? []}
                   meuId={user.id}
                   isGm={isGm}
-                  maxWidth={640}
+                  maxWidth={860}
                 />
               </div>
             ) : (
@@ -139,23 +140,9 @@ export default async function SessaoPage({
 
           <div className="card p-3">
             <h3 className="titulo-medieval mb-2 text-sm font-semibold">
-              Ações (rolagens ao vivo)
-            </h3>
-            <RolagensLive
-              mesaId={mesaId}
-              initial={(rolagens as RolagemRow[]) ?? []}
-              autorNomes={autorNomes}
-              persNomes={persNomes}
-            />
-          </div>
-        </div>
-
-        <div className="flex flex-col gap-4">
-          <div className="card p-3">
-            <h3 className="titulo-medieval mb-2 text-sm font-semibold">
               Jogadores
             </h3>
-            <ul className="flex flex-col gap-2">
+            <ul className="flex flex-wrap gap-3">
               {roster.map((r) => (
                 <li key={r.userId} className="flex items-center gap-2 text-sm">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -174,18 +161,44 @@ export default async function SessaoPage({
               ))}
             </ul>
           </div>
+        </div>
 
+        <div className="flex flex-col gap-4">
           <div className="card p-3">
-            <h3 className="titulo-medieval mb-2 text-sm font-semibold">
-              Chat de combate
-            </h3>
+            <h3 className="titulo-medieval mb-2 text-sm font-semibold">Chat</h3>
             <ChatLive
               mesaId={mesaId}
               meuId={user.id}
               initial={(mensagens as ChatRow[]) ?? []}
               autorNomes={autorNomes}
-              altura="h-72"
+              altura="h-80"
             />
+          </div>
+
+          <div className="card p-3">
+            <h3 className="titulo-medieval mb-2 text-sm font-semibold">
+              Rolar dados
+            </h3>
+            <RollPanel
+              mesaId={mesaId}
+              isGm={isGm}
+              dadosRapidos={mesa.dados_rapidos}
+              meuPersonagemId={meuPersonagem?.id ?? null}
+            />
+          </div>
+
+          <div className="card p-3">
+            <h3 className="titulo-medieval mb-2 text-sm font-semibold">
+              Rolagens
+            </h3>
+            <div className="max-h-72 overflow-y-auto">
+              <RolagensLive
+                mesaId={mesaId}
+                initial={(rolagens as RolagemRow[]) ?? []}
+                autorNomes={autorNomes}
+                persNomes={persNomes}
+              />
+            </div>
           </div>
         </div>
       </div>

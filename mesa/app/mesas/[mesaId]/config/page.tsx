@@ -2,6 +2,7 @@ import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { parseSchema } from "@/lib/ficha/schema";
 import { TemplateEditor } from "./template-editor";
+import { DadosConfig } from "./dados-config";
 
 export default async function ConfigPage({
   params,
@@ -18,7 +19,7 @@ export default async function ConfigPage({
 
   const { data: mesa } = await supabase
     .from("mesas")
-    .select("id, gm_id")
+    .select("id, gm_id, dados_rapidos")
     .eq("id", mesaId)
     .single();
   if (!mesa) notFound();
@@ -41,9 +42,13 @@ export default async function ConfigPage({
   const schema = parseSchema(template?.schema);
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-6">
+      <DadosConfig mesaId={mesaId} initial={mesa.dados_rapidos} />
+
       <div>
-        <h2 className="text-lg font-semibold">Template da ficha</h2>
+        <h2 className="titulo-medieval text-lg font-semibold">
+          Template da ficha
+        </h2>
         <p className="text-sm text-gray-500">
           Defina as seções e campos que toda ficha desta mesa terá. Os jogadores
           preenchem esses campos na aba Ficha.
