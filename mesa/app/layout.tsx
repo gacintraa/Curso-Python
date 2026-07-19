@@ -38,6 +38,9 @@ export default function RootLayout({
     <html
       lang="pt-BR"
       className={`${geistSans.variable} ${geistMono.variable} ${cinzel.variable} h-full antialiased`}
+      // O script de tema define data-theme antes de o React hidratar — a
+      // diferença servidor/cliente é intencional, então suprimimos o aviso.
+      suppressHydrationWarning
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
