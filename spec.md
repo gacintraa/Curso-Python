@@ -316,6 +316,7 @@ App scaffolded em **`/mesa`** (isolado do restante do repositório).
 - **Fase 3 — Mapa/combate tático:** upload de mapa (Storage), grid configurável, tokens arrastáveis (Konva) sincronizados; controle de quem move cada token. **Código implementado** (fatias 3.0–3.3); validação num Supabase real em `VALIDACOES.md`.
 - **Fase 4 (opcional) — Polimento:** notificações de novos posts, iniciativa/turnos, tema visual, deploy na Vercel com README. **Código implementado** (fatias 4.1–4.4); validação num Supabase real em `VALIDACOES.md`.
 - **Fase 5 (melhorias) — UX/visual e fichas:** tema medieval (CSS/SVG), aba **Sessão** unificada (mapa + iniciativa + chat + rolagens + jogadores ao vivo), fichas prontas (D&D 5e, Call of Cthulhu, Tormenta20) + ficha livre em **Markdown**, e **fotos de personagem** (Storage). **Código implementado** (fatias 5.1–5.5); validação em `VALIDACOES.md`.
+- **Fase 6 (reorganização) — navegação simples + inventário/inimigos:** abas **Fórum** e **Dados** removidas (comunicação = Chat; rolagem = Sessão); mestre configura os **dados disponíveis** no Config (jogador rola só o liberado; GM rola livre); Sessão com **mapa em meia tela** e Chat/dados/rolagens à direita; novas abas **Inventário** (itens por personagem; jogador edita o seu, GM edita todos) e **Inimigos** (fichas com atributos livres, só o GM vê, com "→ iniciativa"). Tabelas novas: `inventario_itens`, `inimigos`; coluna `mesas.dados_rapidos`. **Código implementado** (fatias 6.0–6.4); validação em `VALIDACOES.md`.
 
 ---
 

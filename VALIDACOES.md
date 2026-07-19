@@ -22,11 +22,13 @@ Legenda de esforço: 🟢 rápido · 🟡 precisa de 2 contas/2 navegadores.
   Esperado: "Success. No rows returned".
 - [ ] **A4.** Aplicar a **migration 2** (mesmo processo com
   `mesa/supabase/migrations/20260718120000_realtime_e_chat.sql`).
-- [ ] **A5.** Aplicar as **migrations 3, 4 e 5** (mesmo processo, nesta ordem):
+- [ ] **A5.** Aplicar as **migrations 3 a 6** (mesmo processo, nesta ordem):
   - `20260719120000_mapas_tokens.sql` (mapa + bucket `mapas`)
   - `20260720120000_iniciativa.sql` (iniciativa de combate)
   - `20260721120000_fase5_avatares_markdown.sql` (fotos de personagem: bucket
     `avatares` + coluna de ficha em Markdown)
+  - `20260722120000_inventario_inimigos_dados.sql` (inventário, inimigos e
+    dados configuráveis pelo mestre)
 - [ ] **A6.** Auth → URL Configuration: **Site URL** = `http://localhost:3000`;
   **Redirect URLs** += `http://localhost:3000/auth/callback`.
 - [ ] **A7.** Rodar o app: dentro de `mesa/`, `npm install && npm run dev`.
@@ -157,6 +159,30 @@ _Se a imagem não carregar:_ confira A9 (bucket `mapas` público).
 
 ---
 
+## Parte C5 — Validações da Fase 6 (reorganização)
+
+> **Atenção:** as abas **Fórum** e **Dados** foram removidas nesta fase (a
+> comunicação agora é o Chat e a rolagem acontece na Sessão) — os itens B7/B8/B9
+> acima ficam **obsoletos** a partir daqui.
+
+- [ ] **G1 (🟢 navegação).** Jogador vê: Visão geral, ⚔ Sessão, Ficha,
+  Inventário, Chat. O mestre vê também: Mapa, Inimigos, Config.
+- [ ] **G2 (🟢 dados do mestre).** Config → "Dados disponíveis": adicione/remova
+  notações (inválidas são barradas) e salve.
+- [ ] **G3 (🟡 rolagem na Sessão).** Na Sessão, o jogador vê os dados liberados
+  como botões; clicar rola e o resultado aparece no log **dos dois lados** sem
+  recarregar. O mestre também tem o campo de rolagem livre.
+- [ ] **G4 (🟢 layout da Sessão).** Mapa grande à esquerda (~metade da tela);
+  Chat, Rolar dados e Rolagens à direita; iniciativa no topo.
+- [ ] **G5 (🟡 inventário).** Jogador adiciona/edita itens do próprio personagem
+  (+/− quantidade; 0 remove); vê o dos outros só em leitura. O mestre edita
+  todos.
+- [ ] **G6 (🟡 inimigos, só GM).** Mestre cria inimigo, adiciona atributos
+  (ex.: PV 12, CA 14), e "→ iniciativa" o coloca no combate da Sessão. Logado
+  como jogador, a aba não aparece (e a rota mostra aviso).
+
+---
+
 ## Parte D — Decisões que assumi (aprovar ou mudar)
 
 Você pulou as perguntas de esclarecimento no início; segui com o mais simples.
@@ -181,13 +207,25 @@ Se quiser diferente, me avise que eu ajusto.
   grupo privado é aceitável. Dá para trocar por bucket privado + URLs assinadas
   depois, se preferir.
 
+### Assunções da Fase 6 (me avise se quiser diferente)
+
+- [ ] **D8.** **Fórum removido de vez** (rotas apagadas; as tabelas antigas
+  ficam no banco, inofensivas). Posts antigos ficam inacessíveis pela UI.
+- [ ] **D9.** **Inimigos são segredo do mestre** — jogadores não veem a aba nem
+  os dados (RLS). Quando um inimigo entra na iniciativa, os jogadores veem só o
+  **nome** dele lá.
+- [ ] **D10.** **Jogadores só rolam os dados liberados** pelo mestre (botões);
+  rolagem livre é exclusiva do GM. A aba **Chat** continua existindo para
+  conversas fora da Sessão (o conteúdo é o mesmo chat da Sessão).
+
 ---
 
 ## O que já validei por conta própria (não precisa refazer)
 
-- ✅ `build` + `lint` + `typecheck` verdes em todas as fatias das Fases 1 a 5.
-- ✅ Migrations 1 a 5 aplicadas em Postgres 16 local: sem erro e **idempotentes**
-  (inclui a coluna `ficha_md` e o bucket `avatares` da Fase 5).
+- ✅ `build` + `lint` + `typecheck` verdes em todas as fatias das Fases 1 a 6.
+- ✅ Migrations 1 a 6 aplicadas em Postgres 16 local: sem erro e **idempotentes**
+  (inclui inventário/inimigos/dados_rapidos da Fase 6 — GM cria item e inimigo,
+  jogador edita só o próprio inventário e **não vê** inimigos).
 - ✅ **RLS testada** com 3 usuários simulados (Mestre/Jogador/estranho): criação
   de mesa, convite, isolamento entre mesas, ficha/template só do dono, chat,
   **tokens** (jogador move só o próprio; mover token alheio é barrado) e

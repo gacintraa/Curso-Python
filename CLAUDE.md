@@ -47,7 +47,7 @@ App em `/mesa` (isolado do resto do repo). Ver §10 de `spec.md` para a árvore 
 
 ## Modelo de dados (essencial)
 
-Tabelas: `profiles`, `mesas`, `mesa_membros` (papel `gm`/`jogador`), `ficha_templates`, `personagens`, `forum_threads`, `forum_posts`, `forum_leituras`, `rolagens`, `chat_mensagens` (Fase 2), `mapas`/`tokens` (Fase 3). Detalhe completo em §9 de `spec.md`.
+Tabelas: `profiles`, `mesas` (com `dados_rapidos`), `mesa_membros` (papel `gm`/`jogador`), `ficha_templates`, `personagens`, `rolagens`, `chat_mensagens`, `mapas`/`tokens`, `combate_iniciativa`, `inventario_itens`, `inimigos`. (As tabelas `forum_*` existem no banco mas a UI do fórum foi removida na Fase 6.) Detalhe em §9 de `spec.md`.
 
 Chaves da modelagem flexível:
 - `ficha_templates.schema` (JSONB) = seções + campos definidos pelo GM.
@@ -62,6 +62,7 @@ Chaves da modelagem flexível:
 - **Fase 3** — Mapa/combate tático (Konva). **Código implementado** (fatias 3.0–3.3): upload de mapa (Storage), grid, tokens arrastáveis com sync em tempo real e permissão por dono. Validação em `VALIDACOES.md`.
 - **Fase 4** — Polimento + deploy. **Código implementado** (fatias 4.1–4.4): badge de posts não-lidos, iniciativa/turnos (tempo real), tema claro/escuro e guia de deploy na Vercel. Validação em `VALIDACOES.md`.
 - **Fase 5** — Melhorias de UX/visual. **Código implementado** (fatias 5.1–5.5): tema medieval (CSS/SVG), aba **Sessão** unificada, fichas prontas (D&D 5e, CoC, Tormenta20) + ficha em **Markdown**, fotos de personagem (Storage `avatares`). Deps novas: `react-markdown`, `remark-gfm`, `@tailwindcss/typography`, `konva`/`react-konva`. Validação em `VALIDACOES.md`.
+- **Fase 6** — Reorganização. **Código implementado** (fatias 6.0–6.4): abas Fórum/Dados **removidas** (Chat é a comunicação; rolagem na Sessão via `dados_rapidos` configurados pelo GM no Config), Sessão com mapa em meia tela, abas novas **Inventário** (`inventario_itens`; jogador edita o próprio) e **Inimigos** (`inimigos`; RLS só GM, com "→ iniciativa"). Validação em `VALIDACOES.md`.
 
 ## Regras de trabalho
 
